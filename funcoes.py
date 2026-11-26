@@ -215,3 +215,56 @@ def liberar_vaga(dados):
     salvar_dados(dados)
 
     print("Vaga liberada. O histórico de pagamentos foi mantido.")
+
+def buscar_locatario(dados, termo):
+    if "locatarios" not in dados:
+        dados["locatarios"] = []
+
+    termo_limpo = termo.strip().lower()
+    for locatario in dados["locatarios"]:
+        if (
+            locatario["nome"].lower() == termo_limpo
+            or locatario["placa"].lower() == termo_limpo
+            or locatario["telefone"].strip() == termo.strip()
+        ):
+            return locatario
+    return None
+
+
+def criar_locatario(dados):
+    if "locatarios" not in dados:
+        dados["locatarios"] = []
+
+    nome = input("Nome do locatário: ").strip()
+    telefone = input("Telefone: ").strip()
+    placa = input("Placa do veículo: ").strip().upper()
+    dia_texto = input("Dia de vencimento (1 a 28): ").strip()
+
+    if not nome or not telefone or not placa:
+        print("Nome, telefone e placa são obrigatórios.")
+        return None
+
+    if buscar_locatario(dados, placa):
+        print("Já existe um locatário cadastrado com essa placa.")
+        return None
+
+    try:
+        dia_vencimento = int(dia_texto)
+        if dia_vencimento < 1 or dia_vencimento > 28:
+            print("O vencimento deve ser entre os dias 1 e 28.")
+            return None
+    except ValueError:
+        print("Digite um dia válido.")
+        return None
+
+    locatario = {
+        "nome": nome,
+        "telefone": telefone,
+        "placa": placa,
+        "dia_vencimento": dia_vencimento,
+    }
+
+    dados["locatarios"].append(locatario)
+    salvar_dados(dados)
+    print("Locatário cadastrado com sucesso.")
+    return locatario

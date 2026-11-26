@@ -6,6 +6,8 @@ from funcoes import (
     registrar_pagamento,
     consultar_pagamentos,
     liberar_vaga,
+    buscar_locatario,
+    criar_locatario,
 )
 
 
