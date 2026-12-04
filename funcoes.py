@@ -15,6 +15,9 @@ def carregar_dados():
         if "vagas" not in dados:
             dados["vagas"] = []
 
+        if "locatarios" not in dados:
+            dados["locatarios"] = []
+
         return dados
 
     except json.JSONDecodeError:
@@ -230,6 +233,27 @@ def buscar_locatario(dados, termo):
             return locatario
     return None
 
+def consultar_locatario(dados):
+    if "locatarios" not in dados or not dados["locatarios"]:
+        print("Nenhum locatário cadastrado.")
+        return
+
+    termo = input("Digite o nome, telefone ou placa do locatário: ").strip()
+    if not termo:
+        print("O termo de busca não pode ficar vazio.")
+        return
+
+    locatario = buscar_locatario(dados, termo)
+    if locatario is None:
+        print("Locatário não encontrado.")
+        return
+
+    print("\n--- LOCATÁRIO ENCONTRADO ---")
+    print(f"Nome: {locatario['nome']}")
+    print(f"Telefone: {locatario['telefone']}")
+    print(f"Placa: {locatario['placa']}")
+    print(f"Dia de vencimento: {locatario['dia_vencimento']}")
+
 
 def criar_locatario(dados):
     if "locatarios" not in dados:
@@ -268,3 +292,50 @@ def criar_locatario(dados):
     salvar_dados(dados)
     print("Locatário cadastrado com sucesso.")
     return locatario
+
+def excluir_locatario(dados):
+    if "locatarios" not in dados or not dados["locatarios"]:
+        print("Nenhum locatário cadastrado.")
+        return
+
+    termo = input("Digite o nome, telefone ou placa do locatário: ").strip()
+    if not termo:
+        print("O termo de busca não pode ficar vazio.")
+        return
+
+    locatario = buscar_locatario(dados, termo)
+    if locatario is None:
+        print("Locatário não encontrado.")
+        return
+
+    # Verifica se o locatário possui alguma vaga ocupada no momento
+    vagas_ocupadas = [
+        vaga["numero"]
+        for vaga in dados.get("vagas", [])
+        if vaga.get("locacao") is not None
+        and (
+            vaga["locacao"].get("placa", "").strip().lower() == locatario["placa"].strip().lower()
+            or vaga["locacao"].get("nome", "").strip().lower() == locatario["nome"].strip().lower()
+        )
+    ]
+
+    if vagas_ocupadas:
+        vagas_str = ", ".join(vagas_ocupadas)
+        print(
+            f"Não é possível excluir {locatario['nome']}, pois ele(a) "
+            f"possui locação ativa na(s) vaga(s): {vagas_str}. Libere a vaga primeiro."
+        )
+        return
+
+    confirmacao = input(
+        f"Deseja realmente excluir o locatário {locatario['nome']} "
+        f"(Placa: {locatario['placa']})? (s/n): "
+    ).strip().lower()
+
+    if confirmacao != "s":
+        print("Operação cancelada.")
+        return
+
+    dados["locatarios"].remove(locatario)
+    salvar_dados(dados)
+    print("Locatário excluído com sucesso.")

@@ -6,10 +6,10 @@ from funcoes import (
     registrar_pagamento,
     consultar_pagamentos,
     liberar_vaga,
-    buscar_locatario,
+    consultar_locatario,
     criar_locatario,
+    excluir_locatario,
 )
-
 
 def mostrar_menu():
     print("\n========== LOCAVIA ==========")
@@ -19,6 +19,9 @@ def mostrar_menu():
     print("4 - Registrar pagamento")
     print("5 - Consultar pagamentos")
     print("6 - Liberar vaga")
+    print("7 - Consultar locatário")
+    print("8 - Criar locatário")
+    print("9 - Excluir locatário")
     print("0 - Sair")
 
 
@@ -46,6 +49,15 @@ def executar():
 
         elif opcao == "6":
             liberar_vaga(dados)
+
+        elif opcao == "7":
+            consultar_locatario(dados)
+
+        elif opcao == "8":
+            criar_locatario(dados)
+
+        elif opcao == "9":
+            excluir_locatario(dados)           
 
         elif opcao == "0":
             print("Sistema encerrado.")
